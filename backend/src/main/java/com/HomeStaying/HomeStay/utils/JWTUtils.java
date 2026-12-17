@@ -16,17 +16,19 @@ import java.util.function.Function;
 @Service
 public class JWTUtils {
 
-    private static final long EXPIRATION_TIME = 100*60*24*7; // For 7 days
+    private static final long EXPIRATION_TIME = 100*60*60*24*7; // For 7 days
 
     private final SecretKey Key;
 
-    public JWTUtils(){
-
-        String secreteString = "843567893696976453275974432697R634976R738467TR678T34865R6834R8763T478378637664538745673865783678548735687R3";
-        byte[] keyBytes = Base64.getDecoder().decode(secreteString.getBytes(StandardCharsets.UTF_8));
+    public JWTUtils(JwtProperties props) {
+        byte[] keyBytes = props.getSecret().getBytes(StandardCharsets.UTF_8);
+        if (keyBytes.length < 32) {
+            throw new IllegalStateException("JWT secret must be at least 32 bytes");
+        }
         this.Key = new SecretKeySpec(keyBytes, "HmacSHA256");
     }
-    
+
+
     public String generateToken(UserDetails userDetails){
         return Jwts.builder()
                 .subject(userDetails.getUsername())
